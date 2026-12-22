@@ -1,0 +1,362 @@
+{
+  "info": {
+    "name": "Sploteam API Testing - Sanitized Portfolio Sample",
+    "description": "Sanitized adaptation of the original 2024 Postman collection. Shows API requests and original positive/negative assertions. The original collection included two incomplete request outlines (avatar upload and edit profile), which are omitted here. All real server addresses and credentials were removed. The placeholder host is intentionally non-routable. Configure only an authorized test environment, keep secrets local, and confirm current API requirements before running. This sample was checked offline; no live API results are claimed.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Register a new account",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{base_url}}/api/accounts/signup",
+        "description": "Original registration request; a new random email is generated. No assertion was defined in the original.",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{basic_username}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{basic_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{$randomEmail}}\",\n  \"password\": \"{{registration_password}}\",\n  \"name\": \"{{test_name}}\",\n  \"phone\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Check whether an email exists",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/accounts/exists?email={{email}}",
+        "description": "Positive scenario from the original collection: check a registered test email.",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{basic_username}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{basic_password}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response contains true\", function () {",
+              "    pm.expect(pm.response.text()).to.include(\"true\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Confirm registration",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/accounts/confirm/{{confirmation_token}}/",
+        "description": "Request outline from the original collection; requires an authorized, newly generated confirmation token. No assertion was defined in the original.",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{basic_username}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{basic_password}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login with valid credentials",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{base_url}}/api/accounts/login",
+        "description": "Positive login scenario; the historical expected status is 200.",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{basic_username}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{basic_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login with invalid credentials",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{base_url}}/api/accounts/login",
+        "description": "Negative login scenario; the historical expected status is 422. Verify this against the current API contract before execution.",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{basic_username}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{basic_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{invalid_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 422\", function () {",
+              "    pm.response.to.have.status(422);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get home page information",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/home/",
+        "description": "Original request for home page information. No assertion was defined in the original.",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{basic_username}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{basic_password}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Change user city",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{base_url}}/api/users/change_city",
+        "description": "Original request to change the city for an authorized test account. Set city_id using the approved test environment.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cityId\": {{city_id}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Verify changed city",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/initial/",
+        "description": "Checks the expected city name after changing the city. Execute only in an authorized test environment."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response contains the expected city name\", function () {",
+              "    pm.expect(pm.response.text()).to.include(pm.collectionVariables.get(\"expected_city_name\"));",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://example.invalid",
+      "type": "string",
+      "description": "Replace locally with an authorized test environment URL; do not commit the real host."
+    },
+    {
+      "key": "basic_username",
+      "value": "",
+      "type": "string",
+      "description": "Supply locally if required."
+    },
+    {
+      "key": "basic_password",
+      "value": "",
+      "type": "string",
+      "description": "Supply locally from secure storage."
+    },
+    {
+      "key": "email",
+      "value": "",
+      "type": "string",
+      "description": "Supply a dedicated test account email locally."
+    },
+    {
+      "key": "password",
+      "value": "",
+      "type": "string",
+      "description": "Supply locally from secure storage."
+    },
+    {
+      "key": "invalid_password",
+      "value": "",
+      "type": "string",
+      "description": "Supply a deliberately incorrect test value locally."
+    },
+    {
+      "key": "registration_password",
+      "value": "",
+      "type": "string",
+      "description": "Supply a test registration password locally."
+    },
+    {
+      "key": "confirmation_token",
+      "value": "",
+      "type": "string",
+      "description": "Supply a fresh test confirmation token locally."
+    },
+    {
+      "key": "test_name",
+      "value": "Test User",
+      "type": "string",
+      "description": "Synthetic name."
+    },
+    {
+      "key": "city_id",
+      "value": "2",
+      "type": "string",
+      "description": "Example numeric city ID; verify against the approved environment."
+    },
+    {
+      "key": "expected_city_name",
+      "value": "Санкт-Петербург",
+      "type": "string",
+      "description": "Historical expected response text; update as needed."
+    }
+  ]
+}
